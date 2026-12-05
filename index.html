@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP juga ditanam di sini agar berlaku di host yang mengabaikan _headers (mis. GitHub Pages). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Vijjavana Compress PDF – kompres PDF sesuai ukuran target</title>
+<meta name="description" content="Kompres file PDF sampai di bawah ukuran yang Anda tentukan, dari 100 KB sampai 19,2 MB. Diproses di perangkat Anda, tidak diunggah ke mana pun.">
+<meta name="theme-color" content="#1d59a0">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Vijjavana">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="assets/icon-192.png" width="56" height="56" alt="">
+  <div>
+    <h1>Vijjavana <span class="h1-tail">Compress PDF</span></h1>
+    <p class="sub">Sesuai ukuran target, tanpa diunggah</p>
+  </div>
+  <!-- Muncul hanya bila browser mendukung pemasangan; tidak pernah ada pop-up otomatis. -->
+  <button class="btn ghost install" id="install" type="button" hidden
+          aria-label="Pasang aplikasi" title="Pasang Vijjavana di perangkat ini, bisa dibuka tanpa internet">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+    <span>Pasang<span class="install-more"> aplikasi</span></span>
+  </button>
+</header>
+
+<main class="layout">
+  <div class="col-steps">
+    <section class="card step" aria-labelledby="step1">
+      <fieldset class="target">
+        <legend><h2 class="step-title" id="step1"><span class="num" aria-hidden="true">1</span> Ukuran maksimal hasil</h2></legend>
+        <p class="help">Samakan dengan batas di situs tujuan.</p>
+        <div class="presets">
+          <label class="preset"><input type="radio" name="preset" value="100"><span>100 KB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="150"><span>150 KB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="300"><span>300 KB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="600"><span>600 KB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="1200"><span>1,2 MB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="2400"><span>2,4 MB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="4800"><span>4,8 MB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="9600"><span>9,6 MB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="19200"><span>19,2 MB</span></label>
+        </div>
+        <details class="custom" id="custom">
+          <summary>Ukuran lain</summary>
+          <div class="custom-row">
+            <label class="visually-hidden" for="customSize">Ukuran lain</label>
+            <input id="customSize" type="text" inputmode="decimal" autocomplete="off" placeholder="mis. 250" aria-describedby="customErr">
+            <select id="customUnit" aria-label="Satuan ukuran">
+              <option value="1">KB</option>
+              <option value="1000">MB</option>
+            </select>
+          </div>
+          <p class="field-err" id="customErr" role="alert"></p>
+        </details>
+        <p class="current">Target: <strong id="targetLabel">150 KB</strong></p>
+      </fieldset>
+      <div class="option">
+        <label class="check"><input type="checkbox" id="stripMeta" aria-describedby="stripMetaHelp"><span>Hapus metadata</span></label>
+        <p class="check-help" id="stripMetaHelp">Nama penulis, aplikasi pembuat, dan tanggal tidak ikut di file hasil.</p>
+      </div>
+    </section>
+
+    <section class="card step" aria-labelledby="step2">
+      <h2 class="step-title" id="step2"><span class="num" aria-hidden="true">2</span> Pilih file PDF</h2>
+      <div class="drop" id="drop">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="m9 14 3-3 3 3"/>
+        </svg>
+        <p class="drop-text">Seret file PDF ke sini, atau</p>
+        <button class="btn lg" id="pick" type="button">Pilih file PDF</button>
+        <p class="hint" id="hint">Bisa beberapa file sekaligus</p>
+      </div>
+      <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden>
+      <p class="engine" id="engine" role="status">
+        <span class="spin" aria-hidden="true"></span>
+        <span id="engineText">Menyiapkan mesin kompres… <span class="muted">(sekali saja, ±10 MB)</span></span>
+      </p>
+      <div class="privacy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <div>
+          <p><strong>File diproses di perangkat ini, tidak diunggah ke mana pun.</strong></p>
+          <ul class="perks" aria-label="Keunggulan">
+            <li>Gratis, tanpa daftar &amp; iklan</li><li>Bisa tanpa internet</li><li>Terhapus saat tab ditutup</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card results is-empty" id="results" aria-labelledby="resultsTitle">
+    <div class="results-head">
+      <h2 id="resultsTitle">Hasil <span class="count" id="count"></span></h2>
+      <div class="results-actions">
+        <button class="btn ghost" id="zipAll" type="button" hidden>Unduh semua (ZIP)</button>
+        <button class="btn text" id="clearAll" type="button" hidden>Hapus semua</button>
+      </div>
+    </div>
+    <p class="empty" id="empty">Belum ada file. Hasil kompres akan muncul di sini.</p>
+    <ul class="list" id="list"></ul>
+  </section>
+</main>
+
+<div class="visually-hidden" id="announce" aria-live="polite"></div>
+
+<footer class="foot">
+  <a class="wa" target="_blank" rel="noopener"
+     href="https://wa.me/6281805210088?text=Halo%20Pak%20Herman%2C%20kritik%20dan%20saran%20untuk%20Vijjavana%20Compress%20PDF%3A%20">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+    Kritik &amp; saran via WhatsApp
+  </a>
+  <p class="links">
+    <a href="kode-sumber.zip" download>Kode sumber</a>
+    <span aria-hidden="true">·</span>
+    <a href="LICENSE.txt">Lisensi AGPL-3.0</a>
+    <span aria-hidden="true">·</span>
+    <span>Mesin PDF: MuPDF</span>
+  </p>
+  <p class="copyright">Developed by Herman, M.Pd. | 2026</p>
+</footer>
+
+<dialog class="dialog" id="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <form method="dialog">
+    <h2 id="confirmTitle">Hapus semua hasil?</h2>
+    <p id="confirmText">File yang belum diunduh akan hilang.</p>
+    <div class="dialog-actions">
+      <button class="btn ghost" value="cancel">Batal</button>
+      <button class="btn danger" value="ok">Hapus hasil</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="iosInstall" aria-labelledby="iosTitle">
+  <form method="dialog">
+    <h2 id="iosTitle">Pasang Vijjavana di iPhone/iPad</h2>
+    <ol class="steps">
+      <li>Ketuk tombol <strong>Bagikan</strong>
+        <svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>
+        di browser.</li>
+      <li>Pilih <strong>Tambah ke Layar Utama</strong>, lalu <strong>Tambah</strong>.</li>
+    </ol>
+    <p>Tidak ada pilihan itu? Buka halaman ini di Safari.</p>
+    <div class="dialog-actions">
+      <button class="btn" value="ok">Mengerti</button>
+    </div>
+  </form>
+</dialog>
+
+<noscript><p class="noscript">Vijjavana Compress PDF membutuhkan JavaScript. Aktifkan JavaScript di browser Anda.</p></noscript>
+</body>
+</html>
