@@ -22,7 +22,7 @@
   <img class="logo" src="assets/icon-192.png" width="56" height="56" alt="">
   <div>
     <h1>Vijjavana <span class="h1-tail">Compress PDF</span></h1>
-    <p class="sub">Sesuai ukuran target, tanpa diunggah</p>
+    <p class="sub">Sesuai ukuran target, diproses di perangkat Anda</p>
   </div>
   <!-- Muncul hanya bila browser mendukung pemasangan; tidak pernah ada pop-up otomatis. -->
   <button class="btn ghost install" id="install" type="button" hidden
@@ -33,11 +33,16 @@
 </header>
 
 <main class="layout">
+  <ul class="perks-bar" aria-label="Keunggulan">
+    <li><span class="perk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span>File tidak diunggah</span></li>
+    <li><span class="perk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.2-1.6"/><path d="M12 20h.01"/></svg></span><span>Bisa tanpa internet</span></li>
+    <li><span class="perk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span>Gratis tanpa daftar</span></li>
+    <li><span class="perk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></span><span>Terhapus saat ditutup</span></li>
+  </ul>
   <div class="col-steps">
     <section class="card step" aria-labelledby="step1">
       <fieldset class="target">
-        <legend><h2 class="step-title" id="step1"><span class="num" aria-hidden="true">1</span> Ukuran maksimal hasil</h2></legend>
-        <p class="help">Samakan dengan batas di situs tujuan.</p>
+        <legend><h2 class="step-title" id="step1"><span class="num" aria-hidden="true">1</span> Ukuran maksimal hasil</h2> <span class="help">Samakan dengan batas situs tujuan</span></legend>
         <div class="presets">
           <label class="preset"><input type="radio" name="preset" value="100"><span>100 KB</span></label>
           <label class="preset"><input type="radio" name="preset" value="150"><span>150 KB</span></label>
@@ -48,11 +53,11 @@
           <label class="preset"><input type="radio" name="preset" value="4800"><span>4,8 MB</span></label>
           <label class="preset"><input type="radio" name="preset" value="9600"><span>9,6 MB</span></label>
           <label class="preset"><input type="radio" name="preset" value="19200"><span>19,2 MB</span></label>
+          <label class="preset"><input type="radio" name="preset" value="custom" id="presetCustom"><span>Lainnya</span></label>
         </div>
-        <details class="custom" id="custom">
-          <summary>Ukuran lain</summary>
+        <div class="custom" id="custom" hidden>
           <div class="custom-row">
-            <label class="visually-hidden" for="customSize">Ukuran lain</label>
+            <label for="customSize">Ukuran lain:</label>
             <input id="customSize" type="text" inputmode="decimal" autocomplete="off" placeholder="mis. 250" aria-describedby="customErr">
             <select id="customUnit" aria-label="Satuan ukuran">
               <option value="1">KB</option>
@@ -60,12 +65,11 @@
             </select>
           </div>
           <p class="field-err" id="customErr" role="alert"></p>
-        </details>
-        <p class="current">Target: <strong id="targetLabel">150 KB</strong></p>
+        </div>
       </fieldset>
-      <div class="option">
-        <label class="check"><input type="checkbox" id="stripMeta" aria-describedby="stripMetaHelp"><span>Hapus metadata</span></label>
-        <p class="check-help" id="stripMetaHelp">Nama penulis, aplikasi pembuat, dan tanggal tidak ikut di file hasil.</p>
+      <div class="target-row">
+        <p class="current">Target: <strong id="targetLabel">150 KB</strong></p>
+        <label class="check"><input type="checkbox" id="stripMeta"><span>Hapus metadata <span class="check-help">(penulis, aplikasi, tanggal)</span></span></label>
       </div>
     </section>
 
@@ -84,15 +88,6 @@
         <span class="spin" aria-hidden="true"></span>
         <span id="engineText">Menyiapkan mesin kompres… <span class="muted">(sekali saja, ±10 MB)</span></span>
       </p>
-      <div class="privacy">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        <div>
-          <p><strong>File diproses di perangkat ini, tidak diunggah ke mana pun.</strong></p>
-          <ul class="perks" aria-label="Keunggulan">
-            <li>Gratis, tanpa daftar &amp; iklan</li><li>Bisa tanpa internet</li><li>Terhapus saat tab ditutup</li>
-          </ul>
-        </div>
-      </div>
     </section>
   </div>
 

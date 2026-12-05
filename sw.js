@@ -7,7 +7,7 @@
 // VERSION diisi ulang otomatis oleh dev/build_release.py (sidik jari isi file di bawah).
 // Versi baru dipakai setelah semua tab/jendela Vijjavana ditutup, jadi satu sesi tidak pernah
 // mencampur file versi lama dan baru.
-const VERSION = "22b474df3e2b";
+const VERSION = "406ce2496512";
 const CACHE = "vijjavana-" + VERSION;
 const FILES = [
 	"./",

@@ -52,8 +52,15 @@ function iconButton(label, onclick) {
 
 const targetLabel = $("targetLabel");
 const customBox = $("custom"), customSize = $("customSize"), customUnit = $("customUnit"), customErr = $("customErr");
-const radios = [...document.querySelectorAll('input[name="preset"]')];
+const customRadio = $("presetCustom");      // tombol ke-10 "Lainnya": membuka isian ukuran sendiri
+const radios = [...document.querySelectorAll('input[name="preset"]')].filter((r) => r !== customRadio);
 let targetKB = DEFAULT_KB;
+
+/** Isi kotak "Ukuran lain" dengan nilai kb (MB bila bulat per 100 KB). */
+function fillCustom(kb) {
+	if (kb >= 1000 && kb % 100 === 0) { customUnit.value = "1000"; customSize.value = nf.format(kb / 1000); }
+	else { customUnit.value = "1"; customSize.value = nf.format(kb); }
+}
 
 function loadTarget() {
 	try {
@@ -66,8 +73,11 @@ function loadTarget() {
 function setTarget(kb, source) {
 	targetKB = kb;
 	try { localStorage.setItem(STORE_KEY, String(kb)); } catch (e) { /* abaikan */ }
-	for (const r of radios) r.checked = Number(r.value) === kb;
-	if (source !== "custom") {
+	if (source === "custom") {
+		customRadio.checked = true;
+	} else {
+		for (const r of radios) r.checked = Number(r.value) === kb;
+		customBox.hidden = true;
 		customSize.value = "";
 		customErr.textContent = "";
 		customSize.removeAttribute("aria-invalid");
@@ -100,16 +110,31 @@ function onCustomInput() {
 }
 
 radios.forEach((r) => r.addEventListener("change", () => r.checked && setTarget(Number(r.value), "preset")));
+// "Lainnya": tampilkan isian berisi target saat ini (target tidak berubah sampai angka baru diisi).
+function openCustom() {
+	if (!customBox.hidden) return;
+	customBox.hidden = false;
+	fillCustom(targetKB);
+}
+customRadio.addEventListener("change", () => customRadio.checked && openCustom());
+// Ketuk/klik (bukan panah keyboard): langsung siap mengetik.
+customRadio.addEventListener("click", (e) => {
+	if (e.detail === 0) return;
+	openCustom();
+	customSize.focus();
+	customSize.select();
+});
 customSize.addEventListener("input", onCustomInput);
 customUnit.addEventListener("change", onCustomInput);
 
 {
 	const kb = loadTarget();
-	setTarget(kb, "init");
-	if (!PRESETS.includes(kb)) {
-		customBox.open = true;
-		if (kb >= 1000 && kb % 100 === 0) { customUnit.value = "1000"; customSize.value = nf.format(kb / 1000); }
-		else { customUnit.value = "1"; customSize.value = nf.format(kb); }
+	if (PRESETS.includes(kb)) {
+		setTarget(kb, "init");
+	} else {
+		setTarget(kb, "custom");
+		customBox.hidden = false;
+		fillCustom(kb);
 	}
 }
 
